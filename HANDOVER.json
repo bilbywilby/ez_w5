@@ -8,7 +8,13 @@
     "description": "Appliance control deck for Intel Atom Z8350 mini PCs",
     "language": "python",
     "requires_python": ">=3.11",
-    "entrypoints": ["ez-w5 rescue", "ez-w5 doctor", "ez-w5 bootstrap", "ez-w5 services", "ez-w5 tui"]
+    "entrypoints": [
+      "ez-w5 rescue",
+      "ez-w5 doctor",
+      "ez-w5 bootstrap",
+      "ez-w5 services",
+      "ez-w5 tui"
+    ]
   },
   "session_state": {
     "phase": "core-complete-hardening",
@@ -20,44 +26,183 @@
       "No BIOS/eMMC firmware flashing by policy — no recovery path on bricked units",
       "Thresholds defined once in tui/theme.py; doctor, TUI, and alerting must share them",
       "Blocking I/O goes through run_in_executor / to_thread inside the async app",
-      "Per-component try/except boundaries so one failure renders visibly instead of starving others"
+      "Per-component try/except boundaries so one failure renders visibly instead of starving others",
+      "No privileged writes from the TUI — probes/components emit commands for user-approved execution"
     ]
   },
   "completed": [
-    {"item": "probe framework", "detail": "Probe protocol, ProbeResult dataclass, safe() wrapper with visible UNKNOWN degradation", "files": ["src/ez_w5/probes/__init__.py"]},
-    {"item": "cpu/memory/disk probes", "detail": "sysfs cpufreq+thermal+throttle, psutil+zram mm_stat ratio, dual bytes+inode mount audit", "files": ["src/ez_w5/probes/cpu.py", "src/ez_w5/probes/memory.py", "src/ez_w5/probes/disk.py"]},
-    {"item": "service controller", "detail": "docker compose wrappers, per-service isolation, JSON ps parsing", "files": ["src/ez_w5/services.py"]},
-    {"item": "Textual dashboard (core)", "detail": "injectable probes, 5s refresh via run_in_executor, StatusRow, temp sparkline, keybindings", "files": ["src/ez_w5/tui/app.py", "src/ez_w5/tui/widgets.py", "src/ez_w5/tui/theme.py"]},
-    {"item": "rescue mode", "detail": "7 checkpointed idempotent stages: backup, apt, microcode, fstrim, journal-cap, tuning, unattended-upgrades", "files": ["src/ez_w5/rescue.py"]},
-    {"item": "doctor (9 checks)", "detail": "zram, governor, throttle, port 53, unattended-upgrades, fstrim timer, microcode, journald, thermald; exit codes 0/1/2", "files": ["src/ez_w5/doctor.py"]},
-    {"item": "packaging + CI skeleton", "detail": "pyproject hatchling, typer CLI wiring, ci.yml plan (ruff → pytest 3.11/3.12 → textual pilot smoke), Makefile", "files": ["pyproject.toml", ".github/workflows/ci.yml", "Makefile"]}
+    {
+      "item": "probe framework",
+      "detail": "Probe protocol, ProbeResult dataclass, safe() wrapper with visible UNKNOWN degradation",
+      "files": [
+        "src/ez_w5/probes/__init__.py"
+      ]
+    },
+    {
+      "item": "cpu/memory/disk probes",
+      "detail": "sysfs cpufreq+thermal+throttle, psutil+zram mm_stat ratio, dual bytes+inode mount audit",
+      "files": [
+        "src/ez_w5/probes/cpu.py",
+        "src/ez_w5/probes/memory.py",
+        "src/ez_w5/probes/disk.py"
+      ]
+    },
+    {
+      "item": "service controller",
+      "detail": "docker compose wrappers, per-service isolation, JSON ps parsing",
+      "files": [
+        "src/ez_w5/services.py"
+      ]
+    },
+    {
+      "item": "Textual dashboard (core)",
+      "detail": "injectable probes, 5s refresh via run_in_executor, StatusRow, temp sparkline, keybindings",
+      "files": [
+        "src/ez_w5/tui/app.py",
+        "src/ez_w5/tui/widgets.py",
+        "src/ez_w5/tui/theme.py"
+      ]
+    },
+    {
+      "item": "rescue mode",
+      "detail": "7 checkpointed idempotent stages: backup, apt, microcode, fstrim, journal-cap, tuning, unattended-upgrades",
+      "files": [
+        "src/ez_w5/rescue.py"
+      ]
+    },
+    {
+      "item": "doctor (9 checks)",
+      "detail": "zram, governor, throttle, port 53, unattended-upgrades, fstrim timer, microcode, journald, thermald; exit codes 0/1/2",
+      "files": [
+        "src/ez_w5/doctor.py"
+      ]
+    },
+    {
+      "item": "packaging + CI skeleton",
+      "detail": "pyproject hatchling, typer CLI wiring, ci.yml plan (ruff → pytest 3.11/3.12 → textual pilot smoke), Makefile",
+      "files": [
+        "pyproject.toml",
+        ".github/workflows/ci.yml",
+        "Makefile"
+      ]
+    }
   ],
   "blockers": [
-    {"id": "B1", "severity": "major", "component": "rescue.py", "problem": "Shell-out via subprocess.run(shell=True) with f-string interpolation of stage names is inconsistent with the claimed injection discipline; move to arg-list subprocess + injectable shell facade for testability"},
-    {"id": "B2", "severity": "major", "component": "doctor.py", "problem": "Check functions glob fixed sysfs roots — not injectable; tests must monkeypatch module globals. Add sysroot/base-path parameter"},
-    {"id": "B3", "severity": "minor", "component": "doctor.py::_journal", "problem": "Conditional expression has operator-precedence bug ('if usage else False' binds wrongly) — journald check unreliable; rewrite as explicit statement"},
-    {"id": "B4", "severity": "minor", "component": "tui/app.py", "problem": "Bindings 2/3/4 referenced in docs are not all implemented; services actions (s/x/R/L) and confirmation modal still stubs"},
-    {"id": "B5", "severity": "minor", "component": "rescue.py", "problem": "No EOL-distribution gate yet: rescue on a <=16.04-era vendor image is unsafe; must refuse with reflash recommendation"}
+    {
+      "id": "B1",
+      "severity": "major",
+      "component": "rescue.py",
+      "problem": "Shell-out via subprocess.run(shell=True) with f-string interpolation of stage names is inconsistent with the claimed injection discipline; move to arg-list subprocess + injectable shell facade for testability"
+    },
+    {
+      "id": "B2",
+      "severity": "major",
+      "component": "doctor.py",
+      "problem": "Check functions glob fixed sysfs roots — not injectable; tests must monkeypatch module globals. Add sysroot/base-path parameter"
+    },
+    {
+      "id": "B3",
+      "severity": "minor",
+      "component": "doctor.py::_journal",
+      "problem": "Conditional expression has operator-precedence bug ('if usage else False' binds wrongly) — journald check unreliable; rewrite as explicit statement"
+    },
+    {
+      "id": "B4",
+      "severity": "minor",
+      "component": "tui/app.py",
+      "problem": "Bindings 2/3/4 referenced in docs are not all implemented; services actions (s/x/R/L) and confirmation modal still stubs"
+    },
+    {
+      "id": "B5",
+      "severity": "minor",
+      "component": "rescue.py",
+      "problem": "No EOL-distribution gate yet: rescue on a <=16.04-era vendor image is unsafe; must refuse with reflash recommendation"
+    }
   ],
   "next_session_runbook": [
-    {"step": 1, "task": "Fix B3 (journald check precedence bug) — 5 minutes, unblocks doctor reliability", "files": ["src/ez_w5/doctor.py"]},
-    {"step": 2, "task": "Write tests/test_rescue.py: assert idempotency (2nd run issues no mutating commands) and stage-gating (failed apt => later stages skipped)", "files": ["tests/test_rescue.py", "src/ez_w5/rescue.py"]},
-    {"step": 3, "task": "Refactor rescue + doctor to injectable subprocess/sysfs facades (B1, B2), add sysroot param to doctor checks", "files": ["src/ez_w5/rescue.py", "src/ez_w5/doctor.py"]},
-    {"step": 4, "task": "Add EOL gate as rescue stage zero (B5): parse /etc/os-release VERSION_ID; refuse with reflash guidance when unsupported", "files": ["src/ez_w5/rescue.py"]},
-    {"step": 5, "task": "Finish Services tab actions + confirmation modal, then Pi-hole FTL polling tab", "files": ["src/ez_w5/tui/app.py", "src/ez_w5/probes/pihole.py"]},
-    {"step": 6, "task": "Edge-triggered alert panel per anti-alert-fatigue rule: log only on transition in/out of threshold state, persistent banner in TUI", "files": ["src/ez_w5/tui/widgets.py"]}
+    {
+      "step": 1,
+      "task": "Fix B3 (journald check precedence bug) — 5 minutes, unblocks doctor reliability",
+      "files": [
+        "src/ez_w5/doctor.py"
+      ]
+    },
+    {
+      "step": 2,
+      "task": "Write tests/test_rescue.py: assert idempotency (2nd run issues no mutating commands) and stage-gating (failed apt => later stages skipped)",
+      "files": [
+        "tests/test_rescue.py",
+        "src/ez_w5/rescue.py"
+      ]
+    },
+    {
+      "step": 3,
+      "task": "Refactor rescue + doctor to injectable subprocess/sysfs facades (B1, B2), add sysroot param to doctor checks",
+      "files": [
+        "src/ez_w5/rescue.py",
+        "src/ez_w5/doctor.py"
+      ]
+    },
+    {
+      "step": 4,
+      "task": "Add EOL gate as rescue stage zero (B5): parse /etc/os-release VERSION_ID; refuse with reflash guidance when unsupported",
+      "files": [
+        "src/ez_w5/rescue.py"
+      ]
+    },
+    {
+      "step": 5,
+      "task": "Finish Services tab actions + confirmation modal, then Pi-hole FTL polling tab",
+      "files": [
+        "src/ez_w5/tui/app.py",
+        "src/ez_w5/probes/pihole.py"
+      ]
+    },
+    {
+      "step": 6,
+      "task": "Edge-triggered alert panel per anti-alert-fatigue rule: log only on transition in/out of threshold state, persistent banner in TUI",
+      "files": [
+        "src/ez_w5/tui/widgets.py"
+      ]
+    }
   ],
   "decisions_log": [
-    {"decision": "No docker SDK dependency; shell out to docker CLI", "reason": "smaller attack surface and install size on 2GB box; compose ps --format json is stable"},
-    {"decision": "Governor persisted via systemd-tmpfiles, not custom unit", "reason": "survives kernel updates better than sysfs writes from init scripts"},
-    {"decision": "vm.swappiness=120 despite being counterintuitive", "reason": "correct for zram setups: favors fast compressed-RAM swap over slow eMMC swap"},
-    {"decision": "Pi-hole moved to host port 8080", "reason": "avoid collision with future Grafana/dashboard services"},
-    {"decision": "probe.set_governor() emits commands instead of writing sysfs", "reason": "TUI runs unprivileged; user-approved elevation is the honest boundary"},
-    {"decision": "UNKNOWN maps to doctor exit 0", "reason": "absence of a sensor is not a failure condition; WARN exits 1, CRIT exits 2"}
+    {
+      "decision": "No docker SDK dependency; shell out to docker CLI",
+      "reason": "smaller attack surface and install size on 2GB box; compose ps --format json is stable"
+    },
+    {
+      "decision": "Governor persisted via systemd-tmpfiles, not custom unit",
+      "reason": "survives kernel updates better than sysfs writes from init scripts"
+    },
+    {
+      "decision": "vm.swappiness=120 despite being counterintuitive",
+      "reason": "correct for zram setups: favors fast compressed-RAM swap over slow eMMC swap"
+    },
+    {
+      "decision": "Pi-hole moved to host port 8080",
+      "reason": "avoid collision with future Grafana/dashboard services"
+    },
+    {
+      "decision": "probe.set_governor() emits commands instead of writing sysfs",
+      "reason": "TUI runs unprivileged; user-approved elevation is the honest boundary"
+    },
+    {
+      "decision": "UNKNOWN maps to doctor exit 0",
+      "reason": "absence of a sensor is not a failure condition; WARN exits 1, CRIT exits 2"
+    },
+    {
+      "decision": "Repo renamed ez_m5 -> ez_w5 (GitHub + local); old name abandoned deliberately",
+      "reason": "GitHub redirect serves old clones; creating a placeholder ez_m5 repo would kill it"
+    },
+    {
+      "decision": "Scope broadened to MeLE family",
+      "reason": "same Cherry Trail platform; probes/rescue stages are SoC-keyed, not vendor-keyed"
+    }
   ],
   "test_infrastructure_note": "conftest.py ships FakeProbe fixtures returning deliberately malformed ProbeResults — the smoke test must verify UNKNOWN rendering, the exact failure class that motivated the probe framework.",
   "contact_context": {
-    "hardware": "W5 Pro, Intel Atom x5-Z8350 (Cherry Trail), 2-4GB RAM, eMMC storage",
+    "hardware": "W5 Pro and MeLE mini PCs, Intel Atom x5-Z8350 (Cherry Trail), 2-4GB RAM, eMMC storage",
     "deployment_target": "headless Debian 12, SSH-only, Docker Compose services (pihole, tailscale)",
     "owner": "bilbywilby"
   }

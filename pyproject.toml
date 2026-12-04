@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ez-w5"
+version = "0.3.0"
+description = "Appliance control deck for Intel Atom Z8350 mini PCs"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+
+[project.scripts]
+ez-w5 = "ez_w5.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ez_w5"]

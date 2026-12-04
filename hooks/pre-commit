@@ -1,0 +1,2 @@
+#!/data/data/com.termux/files/usr/bin/sh
+python -m pytest tests -q 2>&1 | tail -n 3

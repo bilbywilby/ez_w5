@@ -16,3 +16,6 @@ ez-w5 = "ez_w5.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ez_w5"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["docs/archive", ".git", "__pycache__", ".pytest_cache"]

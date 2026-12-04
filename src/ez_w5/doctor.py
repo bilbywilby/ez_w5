@@ -153,8 +153,12 @@ def _journal() -> tuple[Severity, str]:
     if r.returncode != 0 or not usage:
         return Severity.UNKNOWN, "journalctl unavailable or gave no output"
     first_tok = usage.split()[0]
-    if "100M" in usage or first_tok.startswith("99"):
+    if first_tok.startswith("99"):
         return Severity.OK, usage
+    for tok in usage.split():
+        if tok.endswith("M") and tok[:-1].replace(".", "", 1).isdigit():
+            if float(tok[:-1]) <= 100.0:
+                return Severity.OK, usage
     return Severity.WARN, f"{usage} uncapped — see rescue"
 
 

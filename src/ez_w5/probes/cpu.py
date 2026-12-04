@@ -66,7 +66,12 @@ class CpuProbe:
     @staticmethod
     def _throttle_counts() -> dict[str, int]:
         out: dict[str, int] = {}
-        for path in _SYS_CPU.glob("intel_pstate/*throttle"):
+        seen: set[str] = set()
+        for path in _SYS_CPU.glob("intel_pstate/*throttle*"):
+            key = str(path)
+            if key in seen:
+                continue
+            seen.add(key)
             try:
                 out[path.name] = int(path.read_text().strip())
             except (OSError, ValueError):

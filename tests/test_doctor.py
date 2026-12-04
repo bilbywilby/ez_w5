@@ -89,7 +89,7 @@ def test_zram_check_states() -> None:
     with patch.object(doctor.pathlib, "Path", _FakePath):
         assert _check_fn("zram active")()[0] is Severity.OK
 
-    _FakePath._files = {"/sys/block/zram0/mm_stat": "corrupt\n"}
+    _FakePath._files = {"/sys/block/zram0": "", "/sys/block/zram0/mm_stat": "corrupt\n"}
     with patch.object(doctor.pathlib, "Path", _FakePath):
         assert _check_fn("zram active")()[0] is Severity.WARN
 

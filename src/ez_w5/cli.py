@@ -12,6 +12,11 @@ app = typer.Typer(help="Appliance control deck for Intel Atom Z8350 mini PCs")
 
 _COLORS = {Severity.OK: "green", Severity.WARN: "yellow", Severity.CRIT: "red", Severity.UNKNOWN: "dim"}
 
+@app.callback()
+def _root() -> None:
+    """Manage appliance probes and convergence checks."""
+
+
 @app.command()
 def doctor() -> None:
     """Verify appliance convergence. Exit code reflects worst severity."""

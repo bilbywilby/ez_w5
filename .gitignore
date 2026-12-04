@@ -1,1 +1,3 @@
 code_review_*.log
+__pycache__/
+*.pyc

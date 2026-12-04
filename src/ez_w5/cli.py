@@ -10,7 +10,7 @@ from ez_w5.probes import Severity
 
 app = typer.Typer(help="Appliance control deck for Intel Atom Z8350 mini PCs")
 
-_COLORS = {Severity.OK: "green", Severity.WARN: "yellow", Severity.CRIT: "red", Severity.UNKNOWN: "dim"}
+_COLORS = {Severity.OK: "green", Severity.WARN: "yellow", Severity.CRIT: "red", Severity.UNKNOWN: "bright_black"}
 
 @app.callback()
 def _root() -> None:
